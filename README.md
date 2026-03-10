@@ -48,6 +48,15 @@ pdf-study-bot/
 
 ---
 
+## Prerequisites
+
+- **Python 3.10 or 3.11** (3.11 recommended). Download from [python.org](https://www.python.org/downloads/).
+- **pip** (comes bundled with Python).
+- **Git** (optional, for cloning the repository).
+- A stable internet connection for the first run (model downloads).
+
+---
+
 ## Setup & Installation
 
 ### 1. Clone the repository
@@ -57,92 +66,112 @@ git clone <repo-url>
 cd pdf-study-bot
 ```
 
-### 2. Create a virtual environment (recommended)
+Or download and extract the ZIP, then open a terminal inside the `pdf-study-bot` folder.
+
+### 2. Create a virtual environment
 
 ```bash
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# macOS / Linux
-source venv/bin/activate
+python -m venv .venv
 ```
 
-### 3. Install dependencies
+### 3. Activate the virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+> If you get an "execution policy" error, run this first:
+> ```powershell
+> Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+> ```
+
+**Windows (Command Prompt):**
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**macOS / Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
+After activation you should see `(.venv)` at the beginning of your terminal prompt.
+
+### 4. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-> **Note:** The first run will download the embedding model (~80 MB) and the flan-t5-base model (~990 MB). Ensure you have a stable internet connection.
+> **Note:** The first run will also download the embedding model (~80 MB) and the flan-t5-base model (~990 MB). Ensure you have a stable internet connection.
 
-### 4. Run the application
+### 5. Run the application
 
 ```bash
 streamlit run app.py
 ```
 
-The app will open in your browser at `http://localhost:8501`.
+Streamlit will start a local server and print a URL — by default:
 
-## Project Execution Manual
-
-This manual provides detailed, step-by-step instructions on how to successfully execute the application on your local machine.
-
-### Prerequisites
-- Windows OS (or macOS/Linux)
-- Python 3.8+ installed
-- Git installed (optional, for cloning)
-
-### Step 1: Environment Setup
-1. Open your terminal (PowerShell or Command Prompt on Windows).
-2. Navigate to the project directory:
-   ```bash
-   cd path/to/pdf-study-bot
-   ```
-3. Create a Python virtual environment to isolate dependencies:
-   ```bash
-   python -m venv .venv
-   ```
-4. Activate the virtual environment:
-   ```bash
-   # On Windows PowerShell
-   .\.venv\Scripts\Activate.ps1
-   # OR on Windows CMD
-   .venv\Scripts\activate.bat
-   ```
-
-### Step 2: Install Dependencies
-With the virtual environment active, install all required packages from `requirements.txt`:
-```bash
-pip install -r requirements.txt
 ```
-*(Note: If you encounter an error related to `langchain`, ensure you install `langchain-text-splitters` as well: `pip install langchain-text-splitters`)*
-
-### Step 3: Start the Server
-Run the Streamlit application using the following command:
-```bash
-streamlit run app.py
+Local URL:   http://localhost:8501
+Network URL: http://<your-ip>:8501
 ```
-This will start the local server and automatically open the application in your default web browser at `http://localhost:8501`.
 
-### Step 4: Interact with the Assistant
-Once the page loads:
-1. Locate the **Upload PDF** section on the left sidebar.
-2. Click **Browse files** and select the PDF document you wish to study.
-3. Wait for a success message indicating the PDF has been processed.
-4. Use the chat input box at the bottom of the main screen to type questions about the PDF.
-5. Retrieve answers generated purely from the context of your uploaded document!
+Open **http://localhost:8501** in your browser to use the app.
+
+### 6. Stop the application
+
+Press `Ctrl + C` in the terminal where Streamlit is running.
 
 ---
 
-## Usage
+## Step-by-Step Execution Manual
 
-1. **Upload a PDF** – Click the file uploader in the left sidebar and select a PDF.
-2. **Wait for processing** – The app extracts text, generates embeddings, and builds the FAISS index.
-3. **Ask questions** – Type a question in the chat input at the bottom of the page.
-4. **Read the answer** – The assistant responds using only information from the uploaded PDF.
-5. **Custom Chat View** – Expand the "Custom Chat View" section to see the conversation in a polished HTML/CSS/JS bubble interface.
+Below is a complete walkthrough to go from a fresh clone to a working app.
+
+```
+# 1. Open a terminal and navigate to the project folder
+cd pdf-study-bot
+
+# 2. Create & activate a virtual environment (Windows PowerShell example)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 3. Install all required packages
+pip install -r requirements.txt
+
+# 4. Launch the Streamlit app
+streamlit run app.py
+```
+
+Once the app is running:
+
+1. **Upload a PDF** — Click the file uploader in the left sidebar and select a text-based PDF.
+2. **Wait for processing** — The app extracts text, splits it into chunks, generates embeddings, and builds the FAISS index. A success message with the chunk count appears when done.
+3. **Ask questions** — Type a question in the chat input at the bottom of the page and press Enter.
+4. **Read the answer** — The assistant responds using only information from the uploaded PDF.
+5. **Custom Chat View** — Expand the "Custom Chat View" section below the chat to see the conversation in a polished HTML/CSS/JS bubble interface.
+6. **Upload a new PDF** — Simply upload another file from the sidebar; the chat history resets automatically.
+
+---
+
+## Common Commands Reference
+
+| Task | Command |
+|------|---------|
+| Create virtual environment | `python -m venv .venv` |
+| Activate venv (PowerShell) | `.\.venv\Scripts\Activate.ps1` |
+| Activate venv (cmd) | `.venv\Scripts\activate.bat` |
+| Activate venv (bash) | `source .venv/bin/activate` |
+| Install dependencies | `pip install -r requirements.txt` |
+| Run the app | `streamlit run app.py` |
+| Stop the app | `Ctrl + C` |
+| Deactivate venv | `deactivate` |
 
 ---
 
@@ -197,3 +226,7 @@ Answer Generation (flan-t5-base) → Response
 - **Out of memory** – For very large PDFs, reduce `CHUNK_SIZE` or use a machine with more RAM.
 
 ---
+
+## License
+
+MIT
