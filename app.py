@@ -21,7 +21,7 @@ import streamlit.components.v1 as components
 from pypdf import PdfReader
 from langchain_text_splitters import CharacterTextSplitter
 from sentence_transformers import SentenceTransformer
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, pipeline
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 import faiss
 import numpy as np
 import os
@@ -65,15 +65,10 @@ def load_embedding_model() -> SentenceTransformer:
 
 @st.cache_resource(show_spinner="Loading language model…")
 def load_generation_pipeline():
-    """Load and cache the HuggingFace text-generation pipeline."""
+    """Load and cache the HuggingFace tokenizer + model for answer generation."""
     tokenizer = AutoTokenizer.from_pretrained(GENERATION_MODEL)
     model = AutoModelForSeq2SeqLM.from_pretrained(GENERATION_MODEL)
-    return pipeline(
-        "text2text-generation",
-        model=model,
-        tokenizer=tokenizer,
-        max_new_tokens=MAX_NEW_TOKENS,
-    )
+    return tokenizer, model
 
 # ---------------------------------------------------------------------------
 # PDF processing helpers
@@ -144,6 +139,8 @@ def generate_answer(question: str, context_chunks: list[str], gen_pipeline) -> s
     Build a prompt from the retrieved context and the user question,
     then generate an answer using the flan-t5 model.
     The model is instructed to answer ONLY from the provided context.
+
+    gen_pipeline can be a (tokenizer, model) tuple.
     """
     context = "\n\n".join(context_chunks)
     prompt = (
@@ -154,8 +151,10 @@ def generate_answer(question: str, context_chunks: list[str], gen_pipeline) -> s
         f"Question: {question}\n\n"
         "Answer:"
     )
-    result = gen_pipeline(prompt)
-    return result[0]["generated_text"].strip()
+    tokenizer, model = gen_pipeline
+    inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
+    outputs = model.generate(**inputs, max_new_tokens=MAX_NEW_TOKENS)
+    return tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
 
 # ---------------------------------------------------------------------------
 # Helpers for the custom HTML/JS frontend
