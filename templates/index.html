@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--
+  PDF Study Assistant – Custom Chat UI
+  =====================================
+  This template is rendered inside a Streamlit component.
+  CSS and JS are injected inline at build time from static/ files.
+  Chat data is injected as a JSON string via __CHAT_DATA__.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Study Assistant</title>
+  <style>
+    /* Inline CSS injected from static/style.css */
+    /* __INLINE_CSS__ */
+  </style>
+</head>
+<body>
+
+  <!-- ===== Main container ===== -->
+  <div class="chat-container">
+
+    <!-- Header -->
+    <header class="chat-header">
+      <div class="header-icon">📚</div>
+      <div class="header-text">
+        <h1>PDF Study Assistant</h1>
+        <p id="pdf-label" class="subtitle">Chat with your document</p>
+      </div>
+    </header>
+
+    <!-- Chat messages area -->
+    <div class="chat-messages" id="chatMessages">
+      <!-- Messages are rendered dynamically by script.js -->
+      <div class="welcome-msg" id="welcomeMsg">
+        <div class="welcome-icon">💬</div>
+        <p>Your conversation will appear here.</p>
+      </div>
+    </div>
+
+    <!-- Loading spinner (hidden by default) -->
+    <div class="loading-spinner" id="loadingSpinner" style="display:none;">
+      <div class="spinner"></div>
+      <span>AI is thinking…</span>
+    </div>
+
+    <!-- Input area (informational – actual input is via Streamlit) -->
+    <footer class="chat-footer">
+      <div class="input-hint">
+        ⬆️ Use the Streamlit chat input above to ask questions
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Inline JS injected from static/script.js
+    /* __INLINE_JS__ */
+
+    // ── Bootstrap: render chat data injected by app.py ──
+    (function () {
+      try {
+        var chatData = __CHAT_DATA__;
+        var pdfName  = "__PDF_NAME__";
+        if (typeof renderChatHistory === "function") {
+          renderChatHistory(chatData, pdfName);
+        }
+      } catch (_) {
+        // No chat data yet – keep welcome message visible
+      }
+    })();
+  </script>
+</body>
+</html>
